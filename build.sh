@@ -10,28 +10,31 @@ PROJECT="claude2x"
 rm -rf "$DIST"
 mkdir -p "$DIST"
 
-cp src/index.html "$DIST/index.html"
+for PAGE in index.html march/index.html; do
+  mkdir -p "$DIST/$(dirname "$PAGE")"
+  cp "src/$PAGE" "$DIST/$PAGE"
 
-# Aggressive minification
-npx --yes html-minifier-terser \
-  --collapse-whitespace \
-  --collapse-boolean-attributes \
-  --remove-comments \
-  --remove-optional-tags \
-  --remove-redundant-attributes \
-  --remove-empty-attributes \
-  --remove-attribute-quotes \
-  --sort-attributes \
-  --sort-class-name \
-  --decode-entities \
-  --minify-css '{"level":2}' \
-  --minify-js '{"compress":{"passes":3,"drop_console":true,"pure_funcs":["console.log"]},"mangle":true}' \
-  "$DIST/index.html" -o "$DIST/index.html"
+  # Aggressive minification
+  npx --yes html-minifier-terser \
+    --collapse-whitespace \
+    --collapse-boolean-attributes \
+    --remove-comments \
+    --remove-optional-tags \
+    --remove-redundant-attributes \
+    --remove-empty-attributes \
+    --remove-attribute-quotes \
+    --sort-attributes \
+    --sort-class-name \
+    --decode-entities \
+    --minify-css '{"level":2}' \
+    --minify-js '{"compress":{"passes":3,"drop_console":true,"pure_funcs":["console.log"]},"mangle":true}' \
+    "$DIST/$PAGE" -o "$DIST/$PAGE"
 
-ORIG=$(wc -c < src/index.html | tr -d ' ')
-MIN=$(wc -c < "$DIST/index.html" | tr -d ' ')
-RATIO=$((100 - MIN * 100 / ORIG))
-echo "Built to $DIST/ (${ORIG} → ${MIN} bytes, ${RATIO}% smaller)"
+  ORIG=$(wc -c < "src/$PAGE" | tr -d ' ')
+  MIN=$(wc -c < "$DIST/$PAGE" | tr -d ' ')
+  RATIO=$((100 - MIN * 100 / ORIG))
+  echo "Built $PAGE (${ORIG} → ${MIN} bytes, ${RATIO}% smaller)"
+done
 
 # Deploy if --deploy flag passed
 if [[ "$1" == "--deploy" ]]; then
