@@ -38,7 +38,7 @@ done
 
 # Deploy if --deploy flag passed
 if [[ "$1" == "--deploy" ]]; then
-  wrangler pages deploy "$DIST" --project-name "$PROJECT" --commit-dirty=true
+  wrangler pages deploy "$DIST" --project-name "$PROJECT" --profile awesome --commit-dirty=true
 else
   echo "Run with --deploy to push to Cloudflare Pages"
 fi

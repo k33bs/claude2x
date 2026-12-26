@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Claude Code +25% - Weekly Limits Boosted</title>
-<meta name="description" content="Claude Code weekly limits are permanently 25% higher than pre-promo levels since Sep 14, 2026.">
-<meta property="og:title" content="Claude Code +25% - Weekly Limits Boosted">
-<meta property="og:description" content="Claude Code weekly limits are permanently 25% higher than pre-promo levels since Sep 14, 2026.">
+<title>Claude 2X - Holiday Usage Doubled</title>
+<meta name="description" content="Claude holiday promo: up to 2x usage until Jan 3, 2027 at 4 PM PT. Live countdown.">
+<meta property="og:title" content="Claude 2X - Holiday Usage Doubled">
+<meta property="og:description" content="Claude holiday promo: up to 2x usage until Jan 3, 2027 at 4 PM PT. Live countdown.">
 <meta name="theme-color" content="#0a0a14">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <style>
@@ -96,7 +96,8 @@
     .label { font-size: 0.75rem; }
     .surfaces .surface { font-size: 0.6875rem; }
     footer { padding: 1rem; padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
-    .footer-links { gap: 0.5rem; font-size: 0.75rem; }
+    .footer-links { gap: 0.25rem 0.5rem; font-size: 0.75rem; flex-wrap: wrap; }
+    .footer-links a { white-space: nowrap; }
   }
 </style>
 </head>
@@ -108,7 +109,7 @@
   <div class="content" id="main">
     <div class="label" id="promo-label">Claude Code · Weekly Limits</div>
     <div class="headline" id="promo-headline">Weekly limits now <span class="countdown">+25%</span></div>
-    <div class="sub" id="promo-sub">The +50% weekly limits promo ran May 13 - Sep 13, 2026<br>Since Sep 14, weekly limits are permanently 25% higher than pre-promo levels</div>
+    <div class="sub" id="promo-sub">The +50% weekly limits promo ran May 13 - Sep 13, 2026<br>Since Sep 14, they are permanently 25% higher than pre-promo levels</div>
 
     <div class="timeline" id="timeline">
       <div class="timeline-labels">
@@ -399,6 +400,7 @@
       // Mobile: tap to toggle
       var tapped = false;
       content.addEventListener('touchstart', function(e) {
+        if (e.target.closest('a')) return;
         tapped = !tapped;
         if (tapped) warpOn(); else warpOff();
         e.preventDefault();
@@ -479,6 +481,40 @@
       sfRaf = requestAnimationFrame(frame);
     })(); } catch(e) {}
 
+    // ── Holiday 2X Countdown ──
+    // ponytail: overlays the static +25% markup while the promo runs; after END the static page shows as-is
+    (function() {
+      var START = new Date('2026-12-21T19:00:00Z'); // Dec 21, 11:00 AM PST
+      var END = new Date('2027-01-04T00:00:00Z');   // Jan 3, 4:00 PM PST
+      var DAYS = 14;
+      if (new Date() >= END) { document.title = 'Claude Code +25% - Weekly Limits Boosted'; return; }
+
+      var $ = function(id) { return document.getElementById(id); };
+      var ends = document.querySelectorAll('.timeline-labels span');
+      $('promo-label').textContent = 'Claude Holiday Promotion \u00b7 2X Active';
+      $('promo-sub').innerHTML = 'Up to 2x usage: what you use counts half toward 5-hour and weekly limits<br>Ends Jan 3, 2027 at 4 PM PT \u00b7 <a href="https://clau.de/2x-terms" style="color:inherit">Terms apply</a>';
+      $('promo-badge').textContent = '\u26a1 2X USAGE ACTIVE';
+      $('timeline-fill').style.transition = 'none';
+      document.body.style.cursor = "url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='18'><text x='0' y='14' font-family='system-ui' font-weight='700' font-size='14' fill='%238b5cf6'>2X</text></svg>\") 14 9, default";
+      ends[0].textContent = 'Dec 21';
+      ends[2].textContent = 'Jan 3';
+
+      function fmt(ms) {
+        var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600);
+        return (d > 0 ? d + 'd ' : '') + h + 'h ' + Math.floor((s % 3600) / 60) + 'm ' + (s % 60) + 's';
+      }
+
+      function render() {
+        var now = new Date();
+        if (now >= END) { location.reload(); return; }
+        var elapsed = Math.max(0, now - START);
+        $('promo-headline').innerHTML = '2X ends in <span class="countdown">' + fmt(END - now) + '</span>';
+        $('timeline-fill').style.width = Math.min(100, elapsed / (END - START) * 100).toFixed(1) + '%';
+        $('timeline-now').textContent = 'Day ' + Math.min(DAYS, Math.floor(elapsed / 86400000) + 1) + ' of ' + DAYS;
+      }
+      render();
+      setInterval(render, 1000);
+    })();
   </script>
 </body>
 </html>
